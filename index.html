@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ส่วนลดแฟร์ๆ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --card:#ffffff; --text:#3a3556; --muted:#8b87ab;
+    --border:#ecebfa; --input-bg:#f8f9ff;
+    --accent-a:#6f9ceb; --accent-b:#e87fb0; --accent-c:#b79aeb;
+    --accent:#6f9ceb; --accent-dark:#4f7cd0;
+    --good:#4fbf93; --good-bg:#e6faf1; --warn:#ef6f92; --warn-bg:#fdeaf0;
+    --banner-text:#3a3556;
+    --shadow:0 10px 26px rgba(111,156,235,.14), 0 2px 8px rgba(111,156,235,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1b1e30; --card:#242840; --text:#eef0ff; --muted:#a7abd6;
+      --border:#333a5c; --input-bg:#2a2f4d;
+      --accent-a:#8fb4ef; --accent-b:#f593c0; --accent-c:#c6aef2;
+      --accent:#8fb4ef; --accent-dark:#c3d8ff;
+      --good:#69e0ac; --good-bg:#153a28; --warn:#ff93b0; --warn-bg:#3b1f2c;
+      --banner-text:#241f3d;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:"Prompt","Segoe UI","Noto Sans Thai",Tahoma,sans-serif;
+    color:var(--text); padding:18px 12px 70px;
+    background:var(--bg);
+    min-height:100vh;
+  }
+  .wrap{max-width:900px; margin:0 auto;}
+
+  .hero{display:flex; align-items:center; gap:12px; margin-bottom:4px;}
+  .hero-badge{
+    font-size:1.6rem; width:52px; height:52px; border-radius:16px; display:flex;
+    align-items:center; justify-content:center; flex:0 0 auto;
+    background:linear-gradient(135deg, var(--accent-a), var(--accent-b));
+    box-shadow:0 6px 18px color-mix(in srgb, var(--accent-a) 40%, transparent);
+  }
+  h1{
+    font-size:1.5rem; margin:0; font-weight:800; letter-spacing:-.02em;
+    background:linear-gradient(90deg, var(--accent-a), var(--accent-b));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{color:var(--muted); font-size:0.85rem; margin:6px 0 18px; font-weight:400;}
+
+  .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; margin-bottom:14px; -webkit-overflow-scrolling:touch;}
+  .tab{
+    flex:0 0 auto; padding:9px 16px; border-radius:999px; border:1px solid var(--border);
+    background:var(--card); cursor:pointer; font-size:0.86rem; font-weight:600; white-space:nowrap; color:var(--text);
+    font-family:inherit; transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .tab:hover{transform:translateY(-1px);}
+  .tab.active{
+    background:linear-gradient(90deg, var(--accent-a), var(--accent-b)); border-color:transparent; color:#fff;
+    box-shadow:0 6px 16px color-mix(in srgb, var(--accent-a) 35%, transparent);
+  }
+  .tab-add{
+    flex:0 0 auto; width:38px; height:38px; border-radius:999px; border:1px dashed var(--border);
+    background:var(--card); cursor:pointer; font-size:1.1rem; color:var(--accent); line-height:1;
+  }
+
+  .card{
+    background:var(--card); border:1.5px solid var(--border); border-radius:20px;
+    padding:18px; margin-bottom:16px; box-shadow:var(--shadow);
+  }
+  .card h2{
+    font-size:0.98rem; margin:0 0 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-weight:700;
+  }
+  .card h2 .title-static{padding:4px 6px;}
+
+  .order-name-block{margin-bottom:16px;}
+  .order-name-row{
+    display:flex; align-items:center; gap:8px; background:var(--input-bg);
+    border:1.5px solid var(--border); border-radius:14px; padding:9px 12px;
+    transition:border-color .12s ease, box-shadow .12s ease;
+  }
+  .order-name-row:focus-within{
+    border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .order-name-row .tag{font-size:1.05rem; flex:0 0 auto;}
+  .order-name-input{
+    font-size:1rem; font-weight:700; border:none; background:transparent;
+    color:var(--text); padding:2px 2px; flex:1; min-width:0; font-family:inherit;
+  }
+  .order-name-input::placeholder{color:var(--muted); font-weight:500;}
+  .order-name-input:focus{outline:none;}
+  .icon-btn{
+    border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:1.05rem;
+    padding:6px 9px; border-radius:10px; flex:0 0 auto;
+  }
+  .icon-btn:hover{background:var(--warn-bg); color:var(--warn);}
+
+  .section-label{font-size:.78rem; color:var(--muted); font-weight:600; margin:0 0 8px; display:block;}
+
+  .discount-list{display:flex; flex-direction:column; gap:8px;}
+  .discount-row{
+    display:flex; gap:8px; align-items:center; background:var(--input-bg); border:1px solid var(--border);
+    border-radius:14px; padding:8px 10px;
+  }
+  .discount-row .tag{font-size:1rem; flex:0 0 auto;}
+  .discount-row input[type=text]{
+    flex:1.3; min-width:0; border:none; background:transparent; color:var(--text); font-size:.9rem;
+    font-family:inherit; padding:6px 4px;
+  }
+  .discount-row input[type=number]{
+    flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:.95rem;
+    text-align:right; font-weight:700; font-family:inherit; padding:6px 4px;
+  }
+  .discount-row input:focus{outline:none;}
+  .discount-row .row-del{flex:0 0 auto;}
+
+  .simple-list{display:flex; flex-direction:column; gap:8px;}
+  .simple-row{
+    display:flex; gap:10px; align-items:center; background:var(--input-bg); border:1px solid var(--border);
+    border-radius:14px; padding:8px 10px;
+  }
+  .simple-row .name-field{flex:1.4; display:flex; align-items:center; gap:8px; min-width:0;}
+  .simple-row input[type=text]{
+    flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:.92rem;
+    font-family:inherit; padding:6px 4px; font-weight:600;
+  }
+  .simple-row input[type=number]{
+    flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:.95rem;
+    text-align:right; font-weight:700; font-family:inherit; padding:6px 4px;
+  }
+  .simple-row input:focus{outline:none;}
+  .simple-row .row-del{flex:0 0 auto;}
+
+  .field-inline{display:flex; align-items:center; gap:10px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);}
+  .field-inline label{font-size:.86rem; color:var(--muted); font-weight:600; flex:0 0 auto;}
+  .field-inline input{
+    flex:1; padding:9px 12px; border:1px solid var(--border); border-radius:10px;
+    background:var(--input-bg); color:var(--text); font-size:.95rem; text-align:right; font-weight:700;
+    font-family:inherit;
+  }
+  .field-inline input:focus{outline:2px solid var(--accent); outline-offset:-1px;}
+
+  .pool-banner{
+    margin-top:14px; padding:16px 18px; border-radius:16px; font-size:0.88rem;
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    color:var(--banner-text);
+    background:linear-gradient(120deg, color-mix(in srgb, var(--accent-a) 45%, white), color-mix(in srgb, var(--accent-b) 45%, white));
+    border:1px solid color-mix(in srgb, var(--accent-a) 25%, white);
+  }
+  .pool-banner.pool-bad{
+    background:linear-gradient(120deg, color-mix(in srgb, var(--warn) 40%, white), color-mix(in srgb, #ffb37a 40%, white));
+    border-color:color-mix(in srgb, var(--warn) 25%, white);
+  }
+  .pool-banner .pool-label{opacity:.85; font-weight:600;}
+  .pool-banner b{font-size:1.5rem; font-weight:800;}
+
+  .table-scroll{overflow-x:auto; border-radius:14px;}
+  table{width:100%; border-collapse:collapse; font-size:0.88rem;}
+  thead th{
+    text-align:right; color:var(--muted); font-weight:700; font-size:0.72rem; text-transform:uppercase; letter-spacing:.03em;
+    padding:8px 8px; border-bottom:1px solid var(--border);
+  }
+  thead th:first-child{text-align:left;}
+  tbody td{padding:8px; border-bottom:1px solid var(--border); vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--input-bg);}
+  td.num{text-align:right; font-variant-numeric:tabular-nums;}
+  td input[type=text], td input[type=number]{
+    width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:10px;
+    background:var(--input-bg); color:var(--text); font-size:0.88rem; font-family:inherit;
+  }
+  td input[type=number]{text-align:right;}
+  td input:focus{outline:2px solid var(--accent); outline-offset:-1px;}
+  select.status{
+    width:100%; padding:7px 6px; border:1px solid var(--border); border-radius:10px;
+    background:var(--input-bg); color:var(--text); font-size:0.8rem; font-family:inherit;
+  }
+  .name-cell{display:flex; align-items:center; gap:8px;}
+  .avatar{
+    width:26px; height:26px; border-radius:50%; flex:0 0 auto; color:#fff; font-size:.72rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center; text-transform:uppercase;
+  }
+  .name-col{min-width:120px;}
+  .amount-col{min-width:80px;}
+  .note-col{min-width:110px;}
+  .del-cell{width:34px; text-align:center;}
+  .row-del{background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; border-radius:8px; padding:4px 6px;}
+  .row-del:hover{color:var(--warn); background:var(--warn-bg);}
+  .result-cell{font-weight:800; color:var(--good); font-size:.95rem;}
+
+  .foot-row td{font-weight:800; border-top:2px solid var(--border); border-bottom:none;}
+
+  .add-row-btn{
+    margin-top:12px; padding:11px 14px; border:1.5px dashed var(--accent); border-radius:12px;
+    background:color-mix(in srgb, var(--accent) 8%, transparent); color:var(--accent); cursor:pointer;
+    font-size:0.88rem; width:100%; font-weight:700; font-family:inherit; transition:transform .12s ease;
+  }
+  .add-row-btn:hover{transform:translateY(-1px);}
+
+  .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .btn{
+    padding:12px 18px; border-radius:14px; border:none; cursor:pointer; font-size:0.92rem; font-weight:700;
+    font-family:inherit; transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn-primary{
+    background:linear-gradient(90deg, var(--accent-a), var(--accent-b)); color:#fff;
+    box-shadow:0 8px 20px color-mix(in srgb, var(--accent-a) 35%, transparent);
+  }
+  .btn-ghost{background:var(--card); border:1px solid var(--border); color:var(--text);}
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--text); color:var(--bg); padding:11px 20px; border-radius:14px;
+    font-size:0.88rem; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s ease;
+    box-shadow:0 10px 24px rgba(0,0,0,.2);
+  }
+  .toast.show{opacity:1;}
+
+  @media (max-width: 640px){
+    table, thead, tbody, tfoot, tr, td, th{ display:block; }
+    thead{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    tbody tr, tfoot tr{
+      background:var(--input-bg); border:1px solid var(--border); border-radius:14px;
+      margin-bottom:10px; padding:10px 12px;
+    }
+    tbody tr:hover{background:var(--input-bg);}
+    tbody td, tfoot td{
+      border-bottom:none; display:flex; justify-content:space-between; align-items:center;
+      padding:6px 2px; gap:10px;
+    }
+    tbody td[data-label]::before, tfoot td[data-label]::before{
+      content:attr(data-label); color:var(--muted); font-size:.72rem; font-weight:700; flex:0 0 auto;
+    }
+    td.del-cell{justify-content:flex-end;}
+    td input, select.status{text-align:right;}
+
+    .field-inline{flex-wrap:wrap;}
+    .field-inline label{flex:1 1 100%;}
+    .field-inline input{flex:1 1 100%; width:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">☁️</div>
+    <h1>ส่วนลดแฟร์ๆ</h1>
+  </div>
+  <div class="sub">แบ่งส่วนลดตามสัดส่วนยอดสั่งของแต่ละคน — ใครสั่งเยอะได้ส่วนลดเยอะตามจริง ✨</div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <div class="order-name-block">
+      <span class="section-label">ชื่อออเดอร์</span>
+      <div class="order-name-row">
+        <span class="tag">🏷️</span>
+        <input id="orderName" class="order-name-input" type="text" placeholder="เช่น ซาลาเปา, ชานมไข่มุก">
+        <button class="icon-btn" id="deleteOrderBtn" title="ลบออเดอร์นี้">🗑</button>
+      </div>
+    </div>
+
+    <span class="section-label">ส่วนลดที่ได้มา (เพิ่มได้หลายสเตป)</span>
+    <div class="discount-list" id="discountList"></div>
+    <button class="add-row-btn" id="addDiscountBtn">+ เพิ่มส่วนลด</button>
+
+    <div class="field-inline">
+      <label>🚚 หักค่าส่ง (บาท)</label>
+      <input type="number" id="shipping" step="any" placeholder="0">
+    </div>
+
+    <div class="pool-banner" id="poolBanner">
+      <span class="pool-label">💰 ส่วนลดที่ได้ (ก้อนที่จะแบ่ง)</span>
+      <b id="poolValue">0.00 บาท</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="title-static">รายชื่อและยอดสั่ง</span></h2>
+    <div class="simple-list" id="peopleInputList"></div>
+    <button class="add-row-btn" id="addPersonBtn">+ เพิ่มคน</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="title-static">สรุปผล — ใครจ่ายเท่าไหร่</span></h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ชื่อ</th>
+            <th>สัดส่วน %</th>
+            <th>ส่วนลดที่ได้</th>
+            <th>ยอดจ่ายจริง</th>
+            <th>สถานะจ่าย</th>
+            <th>หมายเหตุ</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+        <tfoot>
+          <tr class="foot-row">
+            <td data-label="รวม">รวม</td>
+            <td class="num" id="sumPercent" data-label="สัดส่วน %">100%</td>
+            <td class="num" id="sumDiscount" data-label="ส่วนลดที่ได้">0</td>
+            <td class="num" id="sumNet" data-label="ยอดจ่ายจริง">0</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="copyBtn">📋 คัดลอกสรุปไปแปะไลน์</button>
+    <button class="btn btn-ghost" id="newOrderBtn">+ ออเดอร์ใหม่</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "discount-splitter-data-v2";
+const STATUS_OPTIONS = [
+  {v:"unpaid", label:"ยังไม่จ่าย"},
+  {v:"transfer", label:"โอนแล้ว"},
+  {v:"cash", label:"จ่ายสดแล้ว"},
+];
+const AVATAR_COLORS = ["#6f9ceb","#e87fb0","#7fcdbf","#f0a35c","#b79aeb","#ef8f9c","#63b7d6","#8fc98f"];
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+function defaultOrder(name){
+  return {
+    id: uid(),
+    name: name || "ออเดอร์ใหม่",
+    discounts: [
+      { id: uid(), label: "ส่วนลด 1", amount: 0 },
+      { id: uid(), label: "ส่วนลด 2", amount: 0 },
+    ],
+    shipping: 0,
+    people: [
+      { id: uid(), name: "", amount: 0, status: "unpaid", note: "" },
+      { id: uid(), name: "", amount: 0, status: "unpaid", note: "" },
+    ]
+  };
+}
+
+function migrateOrder(o){
+  if(!o.discounts){
+    o.discounts = [];
+    if(o.discount1 !== undefined) o.discounts.push({ id: uid(), label:"ส่วนลด 1", amount: Number(o.discount1)||0 });
+    if(o.discount2 !== undefined) o.discounts.push({ id: uid(), label:"ส่วนลด 2", amount: Number(o.discount2)||0 });
+    if(!o.discounts.length) o.discounts.push({ id: uid(), label:"ส่วนลด 1", amount: 0 });
+    delete o.discount1; delete o.discount2;
+  }
+  return o;
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed.orders && parsed.orders.length){
+        parsed.orders.forEach(migrateOrder);
+        return parsed;
+      }
+    }
+    const oldRaw = localStorage.getItem("discount-splitter-data-v1");
+    if(oldRaw){
+      const parsed = JSON.parse(oldRaw);
+      if(parsed.orders && parsed.orders.length){
+        parsed.orders.forEach(migrateOrder);
+        return parsed;
+      }
+    }
+  }catch(e){}
+  const initial = defaultOrder("ออเดอร์แรก");
+  return { orders:[initial], currentId: initial.id };
+}
+
+let state = loadState();
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function currentOrder(){
+  return state.orders.find(o => o.id === state.currentId) || state.orders[0];
+}
+
+function fmt(n){
+  if(!isFinite(n)) return "0";
+  return n.toLocaleString("th-TH", { minimumFractionDigits:0, maximumFractionDigits:2 });
+}
+
+function renderTabs(){
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+  state.orders.forEach(o => {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (o.id === state.currentId ? " active" : "");
+    btn.textContent = o.name || "(ไม่มีชื่อ)";
+    btn.onclick = () => { state.currentId = o.id; saveState(); renderAll(); };
+    tabsEl.appendChild(btn);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "tab-add";
+  addBtn.textContent = "+";
+  addBtn.title = "เพิ่มออเดอร์";
+  addBtn.onclick = addOrder;
+  tabsEl.appendChild(addBtn);
+}
+
+function addOrder(){
+  const o = defaultOrder("ออเดอร์ " + (state.orders.length + 1));
+  state.orders.push(o);
+  state.currentId = o.id;
+  saveState();
+  renderAll();
+}
+
+function deleteOrder(){
+  if(state.orders.length <= 1){
+    showToast("ต้องมีอย่างน้อย 1 ออเดอร์");
+    return;
+  }
+  if(!confirm("ลบออเดอร์นี้เลยไหม? ข้อมูลจะหายถาวร")) return;
+  state.orders = state.orders.filter(o => o.id !== state.currentId);
+  state.currentId = state.orders[0].id;
+  saveState();
+  renderAll();
+}
+
+function discountPool(order){
+  return order.discounts.reduce((s,d) => s + (Number(d.amount)||0), 0) - (Number(order.shipping)||0);
+}
+
+function calcRows(order){
+  const grandTotal = order.people.reduce((s,p) => s + (Number(p.amount)||0), 0);
+  const pool = discountPool(order);
+  const rows = order.people.map(p => {
+    const amount = Number(p.amount) || 0;
+    const percent = grandTotal > 0 ? (amount / grandTotal) * 100 : 0;
+    const discountShare = (percent/100) * pool;
+    const net = amount - discountShare;
+    return { ...p, amount, percent, discountShare, net };
+  });
+  return { rows, grandTotal, pool };
+}
+
+function renderOrderFields(order){
+  document.getElementById("orderName").value = order.name;
+  document.getElementById("shipping").value = order.shipping || "";
+}
+
+function renderDiscounts(){
+  const order = currentOrder();
+  const list = document.getElementById("discountList");
+  list.innerHTML = "";
+  order.discounts.forEach((d, idx) => {
+    const row = document.createElement("div");
+    row.className = "discount-row";
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "🏷️";
+
+    const labelInput = document.createElement("input");
+    labelInput.type = "text";
+    labelInput.placeholder = "ชื่อส่วนลด เช่น คูปองแอป";
+    labelInput.value = d.label;
+    labelInput.oninput = e => { order.discounts[idx].label = e.target.value; saveState(); };
+
+    const amountInput = document.createElement("input");
+    amountInput.type = "number";
+    amountInput.step = "any";
+    amountInput.placeholder = "0";
+    amountInput.value = d.amount || "";
+    amountInput.oninput = e => { order.discounts[idx].amount = parseFloat(e.target.value) || 0; saveState(); renderSummary(); };
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "row-del";
+    delBtn.textContent = "✕";
+    delBtn.title = "ลบส่วนลดนี้";
+    delBtn.onclick = () => {
+      if(order.discounts.length <= 1){ showToast("ต้องมีส่วนลดอย่างน้อย 1 ช่อง"); return; }
+      order.discounts.splice(idx,1);
+      saveState();
+      renderDiscounts();
+      renderSummary();
+    };
+
+    row.append(tag, labelInput, amountInput, delBtn);
+    list.appendChild(row);
+  });
+}
+
+function addDiscount(){
+  const order = currentOrder();
+  order.discounts.push({ id: uid(), label: "ส่วนลด " + (order.discounts.length + 1), amount: 0 });
+  saveState();
+  renderDiscounts();
+  renderSummary();
+}
+
+function renderPeopleInput(){
+  const order = currentOrder();
+  const list = document.getElementById("peopleInputList");
+  list.innerHTML = "";
+  order.people.forEach((p, idx) => {
+    const row = document.createElement("div");
+    row.className = "simple-row";
+
+    const nameField = document.createElement("div");
+    nameField.className = "name-field";
+    const avatar = document.createElement("span");
+    avatar.className = "avatar";
+    avatar.style.background = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+    avatar.textContent = (p.name || "?").trim().charAt(0) || "?";
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.placeholder = "ชื่อ";
+    nameInput.value = p.name;
+    nameInput.oninput = e => {
+      order.people[idx].name = e.target.value;
+      avatar.textContent = (e.target.value || "?").trim().charAt(0) || "?";
+      saveState();
+      renderSummary();
+    };
+    nameField.append(avatar, nameInput);
+
+    const amountInput = document.createElement("input");
+    amountInput.type = "number";
+    amountInput.step = "any";
+    amountInput.placeholder = "ยอดสั่ง";
+    amountInput.value = p.amount || "";
+    amountInput.oninput = e => {
+      order.people[idx].amount = parseFloat(e.target.value) || 0;
+      saveState();
+      renderSummary();
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "row-del";
+    delBtn.textContent = "✕";
+    delBtn.title = "ลบคนนี้";
+    delBtn.onclick = () => {
+      order.people.splice(idx,1);
+      saveState();
+      renderPeopleInput();
+      renderSummary();
+    };
+
+    row.append(nameField, amountInput, delBtn);
+    list.appendChild(row);
+  });
+}
+
+function renderSummary(){
+  const order = currentOrder();
+  const { rows, grandTotal, pool } = calcRows(order);
+
+  const poolBanner = document.getElementById("poolBanner");
+  poolBanner.className = "pool-banner " + (pool < 0 ? "pool-bad" : "");
+  document.getElementById("poolValue").textContent = fmt(pool) + " บาท" + (pool < 0 ? " ⚠️" : "");
+
+  const body = document.getElementById("summaryBody");
+  body.innerHTML = "";
+  rows.forEach((p, idx) => {
+    const tr = document.createElement("tr");
+
+    const tdName = document.createElement("td");
+    tdName.className = "name-col";
+    tdName.setAttribute("data-label","ชื่อ");
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "name-cell";
+    const avatar = document.createElement("span");
+    avatar.className = "avatar";
+    avatar.style.background = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+    avatar.textContent = (p.name || "?").trim().charAt(0) || "?";
+    const nameText = document.createElement("span");
+    nameText.textContent = p.name || "(ไม่มีชื่อ)";
+    nameText.style.fontWeight = "600";
+    nameWrap.append(avatar, nameText);
+    tdName.appendChild(nameWrap);
+
+    const tdPercent = document.createElement("td");
+    tdPercent.className = "num";
+    tdPercent.setAttribute("data-label","สัดส่วน %");
+    tdPercent.textContent = fmt(p.percent) + "%";
+
+    const tdDiscount = document.createElement("td");
+    tdDiscount.className = "num";
+    tdDiscount.setAttribute("data-label","ส่วนลดที่ได้");
+    tdDiscount.textContent = fmt(p.discountShare);
+
+    const tdNet = document.createElement("td");
+    tdNet.className = "num result-cell";
+    tdNet.setAttribute("data-label","ยอดจ่ายจริง");
+    tdNet.textContent = fmt(p.net);
+
+    const tdStatus = document.createElement("td");
+    tdStatus.setAttribute("data-label","สถานะจ่าย");
+    const statusSel = document.createElement("select");
+    statusSel.className = "status";
+    STATUS_OPTIONS.forEach(opt => {
+      const o = document.createElement("option");
+      o.value = opt.v; o.textContent = opt.label;
+      if(opt.v === p.status) o.selected = true;
+      statusSel.appendChild(o);
+    });
+    statusSel.onchange = e => { order.people[idx].status = e.target.value; saveState(); };
+    tdStatus.appendChild(statusSel);
+
+    const tdNote = document.createElement("td");
+    tdNote.className = "note-col";
+    tdNote.setAttribute("data-label","หมายเหตุ");
+    const noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.placeholder = "เช่น ขาดอีก 300";
+    noteInput.value = p.note || "";
+    noteInput.oninput = e => { order.people[idx].note = e.target.value; saveState(); };
+    tdNote.appendChild(noteInput);
+
+    tr.append(tdName, tdPercent, tdDiscount, tdNet, tdStatus, tdNote);
+    body.appendChild(tr);
+  });
+
+  document.getElementById("sumPercent").textContent = grandTotal > 0 ? "100%" : "0%";
+  document.getElementById("sumDiscount").textContent = fmt(pool);
+  document.getElementById("sumNet").textContent = fmt(grandTotal - pool);
+}
+
+function addPerson(){
+  const order = currentOrder();
+  order.people.push({ id: uid(), name:"", amount:0, status:"unpaid", note:"" });
+  saveState();
+  renderPeopleInput();
+  renderSummary();
+}
+
+function renderAll(){
+  renderTabs();
+  renderOrderFields(currentOrder());
+  renderDiscounts();
+  renderPeopleInput();
+  renderSummary();
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._h);
+  showToast._h = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function copySummary(){
+  const order = currentOrder();
+  const { rows, grandTotal, pool } = calcRows(order);
+  const statusLabel = { unpaid:"ยังไม่จ่าย", transfer:"โอนแล้ว", cash:"จ่ายสดแล้ว" };
+  let text = `สรุปยอด: ${order.name}\n`;
+  const activeDiscounts = order.discounts.filter(d => Number(d.amount));
+  if(activeDiscounts.length){
+    text += activeDiscounts.map(d => `${d.label || "ส่วนลด"} ${fmt(Number(d.amount)||0)}`).join(" + ");
+    if(Number(order.shipping)) text += ` − ค่าส่ง ${fmt(Number(order.shipping)||0)}`;
+    text += "\n";
+  }
+  text += `ส่วนลดที่ได้: ${fmt(pool)} บาท\n\n`;
+  rows.forEach(p => {
+    if(!p.name && !p.amount) return;
+    text += `${p.name || "(ไม่มีชื่อ)"} — สั่ง ${fmt(p.amount)} บาท | ลด ${fmt(p.discountShare)} | จ่าย ${fmt(p.net)} บาท [${statusLabel[p.status]}]`;
+    if(p.note) text += ` (${p.note})`;
+    text += "\n";
+  });
+  text += `\nรวมยอดสั่ง ${fmt(grandTotal)} บาท | รวมจ่ายจริง ${fmt(grandTotal - pool)} บาท`;
+
+  copyToClipboard(text);
+}
+
+function copyToClipboard(text){
+  function legacyCopy(){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    if(ok){
+      showToast("คัดลอกสรุปแล้ว ไปแปะได้เลย ✅");
+    }else{
+      showToast("คัดลอกไม่สำเร็จ ลองกดค้างแล้วเลือกข้อความเอง");
+    }
+  }
+
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(() => {
+      showToast("คัดลอกสรุปแล้ว ไปแปะได้เลย ✅");
+    }).catch(legacyCopy);
+  }else{
+    legacyCopy();
+  }
+}
+
+document.getElementById("orderName").addEventListener("input", e => {
+  currentOrder().name = e.target.value;
+  saveState();
+  renderTabs();
+});
+document.getElementById("shipping").addEventListener("input", e => {
+  currentOrder().shipping = parseFloat(e.target.value) || 0;
+  saveState();
+  renderSummary();
+});
+document.getElementById("addDiscountBtn").addEventListener("click", addDiscount);
+document.getElementById("addPersonBtn").addEventListener("click", addPerson);
+document.getElementById("newOrderBtn").addEventListener("click", addOrder);
+document.getElementById("deleteOrderBtn").addEventListener("click", deleteOrder);
+document.getElementById("copyBtn").addEventListener("click", copySummary);
+
+renderAll();
+</script>
+</body>
+</html>
